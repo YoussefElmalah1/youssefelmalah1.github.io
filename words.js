@@ -1,0 +1,12 @@
+const groups={
+'إسكندراني':[['أحيه','صيحة دهشة أو استنكار'],['أزعر','شخص مشاغب أو قليل الأدب'],['كُبّاية','كوب للشرب'],['جَلّاب','شراب حلو بالتمر أو الدبس'],['أرَصّ','أرتّب أو أضع الأشياء جنب بعض'],['يا ولا','نداء للولد']],
+'قهراوي':[['فكك','سيب الموضوع'],['أفور','بالغ في الموضوع'],['مكبر دماغه','مش شاغل باله'],['بيشتغلني','بيخدعني أو بيهزر عليّ'],['أشطة','تمام أو موافق'],['مزنوق','في ضيقة أو مستعجل']],
+'فلاحي':[['جرن','مكان لتجميع المحصول أو درسه'],['زريبة','مكان تربية المواشي'],['طبلية','ترابيزة قصيرة للأكل'],['قُلّة','إناء فخار للماء'],['غيط','حقل زراعي'],['حوش','فناء البيت']],
+'شرقاوي':[['عزبة','تجمع سكني صغير'],['غيط','حقل زراعي'],['سِلف','أخو الزوج'],['مِشنة','سلة من الخوص'],['مِرواح','رجوع أو ذهاب بحسب السياق'],['دُوّار','بيت كبير أو مجلس في القرية']]
+};
+const root=document.querySelector('#dialect-app');let list=[],i=0,score=0,group='';
+const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]];}return a};
+function menu(){root.innerHTML='<h1>🎙️ معاني اللهجات</h1><p>اختار قائمة الكلمات واختبر نفسك: الكلمة دي معناها إيه؟ التعبيرات مش حصرية لمنطقة واحدة.</p><div class="party-grid">'+Object.keys(groups).map((g,j)=>`<button data-g="${j}">${g}</button>`).join('')+'</div>';root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(Object.keys(groups)[+b.dataset.g]));}
+function start(g){group=g;i=0;score=0;list=shuffle(groups[g]);draw();}
+function draw(){if(i===list.length){root.innerHTML=`<h1>خلصت يا معلم! 🎉</h1><p>${group} · ${score} من ${list.length}</p><button id="again">إعادة</button> <button id="menu">القوائم</button>`;root.querySelector('#again').onclick=()=>start(group);root.querySelector('#menu').onclick=menu;return;}
+let [word,meaning]=list[i];let wrong=shuffle([...new Set(Object.values(groups).flat().map(x=>x[1]))].filter(x=>x!==meaning)).slice(0,3);let opts=shuffle([meaning,...wrong]);root.innerHTML=`<p>${group} · ${i+1} / ${list.length}</p><h1>يعني إيه «${word}»؟</h1><div class="party-grid">${opts.map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}</div><p id="feedback" role="status"></p><button id="menu">القوائم</button>`;root.querySelector('#menu').onclick=menu;root.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{root.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);let ok=opts[+b.dataset.o]===meaning;if(ok)score++;root.querySelector('#feedback').textContent=ok?'برافو!':`المعنى: ${meaning}`;let next=document.createElement('button');next.textContent='التالي ←';next.onclick=()=>{i++;draw()};root.append(next);});}menu();
